@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArtBase — Система управления галереей</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/lucide.min.css" rel="stylesheet">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif; }
+        .transition-all { transition: all 0.2s ease; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div id="app" class="flex h-screen">
+        <!-- Sidebar -->
+        <div class="w-64 bg-white border-r border-gray-200 h-screen flex flex-col">
+            <div class="p-6 border-b border-gray-200">
+                <h1 class="text-2xl font-light tracking-wide text-gray-900">ArtBase</h1>
+                <p class="text-xs text-gray-500 mt-1">Управление галереей</p>
+            </div>
+            
+            <nav class="flex-1 p-4">
+                <ul class="space-y-1">
+                    <li>
+                        <button onclick="showSection('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center px-4 py-3 rounded-lg text-sm bg-gray-900 text-white">
+                            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                            Дашборд
+                        </button>
+                    </li>
+                    <li>
+                        <button onclick="showSection('artworks')" id="nav-artworks" class="nav-btn w-full flex items-center px-4 py-3 rounded-lg text-sm text-gray-700 hover:bg-gray-100">
+                            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+                            Каталог работ
+                        </button>
+                    </li>
+                    <li>
+                        <button onclick="showSection('documents')" id="nav-documents" class="nav-btn w-full flex items-center px-4 py-3 rounded-lg text-sm text-gray-700 hover:bg-gray-100">
+                            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            Документы
+                        </button>
+                    </li>
+                    <li>
+                        <button onclick="showSection('artists')" id="nav-artists" class="nav-btn w-full flex items-center px-4 py-3 rounded-lg text-sm text-gray-700 hover:bg-gray-100">
+                            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                            Художники
+                        </button>
+                    </li>
+                    <li>
+                        <button onclick="showSection('finance')" id="nav-finance" class="nav-btn w-full flex items-center px-4 py-3 rounded-lg text-sm text-gray-700 hover:bg-gray-100">
+                            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                            Финансы
+                        </button>
+                    </li>
+                    <li>
+                        <button onclick="showSection('settings')" id="nav-settings" class="nav-btn w-full flex items-center px-4 py-3 rounded-lg text-sm text-gray-700 hover:bg-gray-100">
+                            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            Настройки
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="p-4 border-t border-gray-200">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center">
+                        <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-900">Галерея «Арт-Пространство»</p>
+                        <p class="text-xs text-gray-500">Профессиональный тариф</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Header -->
+            <header class="bg-white border-b border-gray-200 px-8 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center flex-1">
+                        <div class="relative w-96">
+                            <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                            <input type="text" placeholder="Поиск по работам, художникам, документам..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent">
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <button class="relative p-2 text-gray-600 hover:text-gray-900">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                            <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                        </button>
+                        <button onclick="openDocumentGenerator()" class="flex items-center px-4 py-2 bg-gray-900 text-white rounded-lg text-sm hover:bg-gray-800 transition-all">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                            Создать документ
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <main class="flex-1 overflow-y-auto">
+                <!-- Dashboard Section -->
+                <div id="section-dashboard" class="section p-8">
+                    <h2 class="text-2xl font-light text-gray-900 mb-8">Обзор</h2>
+                    
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white rounded-xl p-6 border border-gray-200">
+                            <div class="flex items-center justify-between mb-4">
+                                <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+                                <span class="text-xs text-gray-500">+3 за месяц</span>
+                            </div>
+                            <p class="text-2xl font-light text-gray-900 mb-1">47</p>
+                            <p class="text-sm text-gray-600">Работ в каталоге</p>
+                        </div>
+
+                        <div class="bg-white rounded-xl p-6 border border-gray-200">
+                            <div class="flex items-center justify-between mb-4">
+                                <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                <span class="text-xs text-gray-500">+12% к октябрю</span>
+                            </div>
+                            <p class="text-2xl font-light text-gray-900 mb-1">1 420 000 ₽</p>
+                            <p class="text-sm text-gray-600">Продажи (ноябрь)</p>
+                        </div>
+
+                        <div class="bg-white rounded-xl p-6 border border-gray-200">
+                            <div class="flex items-center justify-between mb-4">
+                                <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                                <span class="text-xs text-gray-500">4 художника</span>
+                            </div>
+                            <p class="text-2xl font-light text-gray-900 mb-1">407 250 ₽</p>
+                            <p class="text-sm text-gray-600">Задолженность художникам</p>
+                        </div>
+
+                        <div class="bg-white rounded-xl p-6 border border-gray-200">
+                            <div class="flex items-center justify-between mb-4">
+                                <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                <span class="text-xs text-gray-500">за этот месяц</span>
+                            </div>
+                            <p class="text-2xl font-light text-gray-900 mb-1">23</p>
+                            <p class="text-sm text-gray-600">Документов создано</p>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="grid grid-cols-2 gap-6">
+                        <div class="bg-white rounded-xl border border-gray-200 p-6">
+                            <h3 class="text-lg font-medium text-gray-900 mb-4">Последние документы</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                                    <div>
+                                        <p class="text-sm font-medium text-gray-900">Договор купли-продажи</p>
+                                        <p class="text-xs text-gray-500">Абстракция №7</p>
+                                    </div>
+                                    <span class="text-xs text-gray-500">12.11.2025</span>
+                                </div>
+                                <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                                    <div>
+                                        <p class="text-sm font-medium text-gray-900">Сертификат подлинности</p>
+                                        <p class="text-xs text-gray-500">Абстракция №7</p>
+                                    </div>
+                                    <span class="text-xs text-gray-500">12.11.2025</span>
+                                </div>
+                                <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                                    <div>
+                                        <p class="text-sm font-medium text-gray-900">Акт приёма-передачи</p>
+                                        <p class="text-xs text-gray-500">Тишина</p>
+                                    </div>
+                                    <span class="text-xs text-gray-500">10.11.2025</span>
+                                </div>
+                                <div class="flex items-center justify-between py-2">
+                                    <div>
+                                        <p class="text-sm font-medium text-gray-900">Договор купли-продажи</p>
+                                        <p class="text-xs text-gray-500">Городские ритмы</p>
+                                    </div>
+                                    <span class="text-xs text-gray-500">05.11.2025</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-xl border border-gray-200 p-6">
+                            <h3 class="text-lg font-medium text-gray-900 mb-4">Работы, требующие внимания</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                                    <div class="flex items-center">
+                                        <div class="w-10 h-10 rounded bg-gray-200 mr-3"></div>
+                                        <div>
+                                            <p class="text-sm font-medium text-gray-900">Тишина</p>
+                                            <p class="text-xs text-gray-500">Елена Козлова</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs px-2 py-1 rounded-full bg-yellow-100 text-yellow-800">Зарезервировано</span>
+                                </div>
+                                <div class="flex items-center justify-between py-2">
+                                    <div class="flex items-center">
+                                        <div class="w-10 h-10 rounded bg-gray-200 mr-3"></div>
+                                        <div>
+                                            <p class="text-sm font-medium text-gray-900">Ночной город</p>
+                                            <p class="text-xs text-gray-500">Михаил Сидоров</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs px-2 py-1 rounded-full bg-orange-100 text-orange-800">На реставрации</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Artworks Section -->
+                <div id="section-artworks" class="section hidden p-8">
+                    <div class="flex items-center justify-between mb-8">
+                        <h2 class="text-2xl font-light text-gray-900">Каталог работ</h2>
+                        <div class="flex items-center space-x-3">
+                            <button class="flex items-center px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+                                Фильтры
+                            </button>
+                            <button class="flex items-center px-4 py-2 bg-gray-900 text-white rounded-lg text-sm hover:bg-gray-800">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                                Добавить работу
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-6">
+                        <!-- Artwork Card 1 -->
+                        <div onclick="openArtworkDetail(1)" class="bg-white rounded-xl border border-gray-200 overflow-hidden cursor-pointer hover:shadow-lg transition-all">
+                            <div class="aspect-square bg-gradient-to-br from-blue-100 to-purple-100"></div>
+                            <div class="p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="font-medium text-gray-900">Утренний свет</h3>
+                                    <span class="text-xs px-2 py-1 rounded-full bg-green-100 text-green-800">В наличии</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-1">Анна Петрова</p>
+                                <p class="text-xs text-gray-500 mb-3">2024 • Холст, масло</p>
+                                <p class="text-lg font-light text-gray-900">450 000 ₽</p>
+                            </div>
+                        </div>
+
+                        <!-- Artwork Card 2 -->
+                        <div onclick="openArtworkDetail(2)" class="bg-white rounded-xl border border-gray-200 overflow-hidden cursor-pointer hover:shadow-lg transition-all">
+                            <div class="aspect-square bg-gradient-to-br from-orange-100 to-red-100"></div>
+                            <div class="p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="font-medium text-gray-900">Городские ритмы</h3>
+                                    <span class="text-xs px-2 py-1 rounded-full bg-blue-100 text-blue-800">На выставке</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-1">Михаил Сидоров</p>
+                                <p class="text-xs text-gray-500 mb-3">2023 • Акрил, холст</p>
+                                <p class="text-lg font-light text-gray-900">380 000 ₽</p>
+                            </div>
+                        </div>
+
+                        <!-- Artwork Card 3 -->
+                        <div onclick="openArtworkDetail(3)" class="bg-white rounded-xl border border-gray-200 overflow-hidden cursor-pointer hover:shadow-lg transition-all">
+                            <div class="aspect-square bg-gradient-to-br from-gray-100 to-gray-200"></div>
+                            <div class="p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="font-medium text-gray-900">Тишина</h3>
+                                    <span class="text-xs px-2 py-1 rounded-full bg-yellow-100 text-yellow-800">Зарезервировано</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-1">Елена Козлова</p>
+                                <p class="text-xs text-gray-500 mb-3">2024 • Смешанная техника</p>
+                                <p class="text-lg font-light text-gray-900">280 000 ₽</p>
+                            </div>
+                        </div>
+
+                        <!-- Artwork Card 4 -->
+                        <div onclick="openArtworkDetail(4)" class="bg-white rounded-xl border border-gray-200 overflow-hidden cursor-pointer hover:shadow-lg transition-all">
+                            <div class="aspect-square bg-gradient-to-br from-pink-100 to-purple-100"></div>
+                            <div class="p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="font-medium text-gray-900">Абстракция №7</h3>
+                                    <span class="text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-800">Продано</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-1">Анна Петрова</p>
+                                <p class="text-xs text-gray-500 mb-3">2023 • Холст, масло</p>
+                                <p class="text-lg font-light text-gray-900">620 000 ₽</p>
+                            </div>
+                        </div>
+
+                        <!-- Artwork Card 5 -->
+                        <div onclick="openArtworkDetail(5)" class="bg-white rounded-xl border border-gray-200 overflow-hidden cursor-pointer hover:shadow-lg transition-all">
+                            <div class="aspect-square bg-gradient-to-br from-green-100 to-teal-100"></div>
+                            <div class="p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="font-medium text-gray-900">Весенний сад</h3>
+                                    <span class="text-xs px-2 py-1 rounded-full bg-green-100 text-green-800">В наличии</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-1">Дмитрий Волков</p>
+                                <p class="text-xs text-gray-500 mb-3">2024 • Акварель</p>
+                                <p class="text-lg font-light text-gray-900">95 000 ₽</p>
+                            </div>
+                        </div>
+
+                        <!-- Artwork Card 6 -->
+                        <div onclick="openArtworkDetail(6)" class="bg-white rounded-xl border border-gray-200 overflow-hidden cursor-pointer hover:shadow-lg transition-all">
+                            <div class="aspect-square bg-gradient-to-br from-indigo-100 to-blue-100"></div>
+                            <div class="p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="font-medium text-gray-900">Ночной город</h3>
+                                    <span class="text-xs px-2 py-1 rounded-full bg-orange-100 text-orange-800">На реставрации</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-1">Михаил Сидоров</p>
+                                <p class="text-xs text-gray-500 mb-3">2024 • Акрил, холст</p>
+                                <p class="text-lg font-light text-gray-900">420 000 ₽</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Artists Section -->
+                <div id="section-artists" class="section hidden p-8">
+                    <div class="flex items-center justify-between mb-8">
+                        <h2 class="text-2xl font-light text-gray-900">Художники</h2>
+                        <button class="flex items-center px-4 py-2 bg-gray-900 text-white rounded-lg text-sm hover:bg-gray-800">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                            Добавить художника
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Художник</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Работ в галерее</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Продано</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Доля художника</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Задолженность</th>
+                                    <th class="px-6 py-3"></th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center">
+                                            <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center mr-3">
+                                                <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                                            </div>
+                                            <span class="font-medium text-gray-900">Анна Петрова</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-600">12</td>
+                                    <td class="px-6 py-4 text-sm text-gray-600">8</td>
+                                    <td class="px-6 py-4 text-sm text-gray-600">60%</td>
+                                    <td class="px-6 py-4">
+                                        <span class="text-sm font-medium text-orange-600">248 000 ₽</span>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <button class="text-sm text-gray-600 hover:text-gray-900">Отчёт</button>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center">
+                                            <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center mr-3">
+                                                <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                                            </div>
+                                            <span class="font-medium text-gray-900">Михаил Сидоров</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-600">8</td>
+                                    <td class="px-6 py-4 text-sm text-gray-600">5</td>
+                                    <td class="px-6 py-4 text-sm text-gray-600">50%</td>
+                                    <td class="px-6 py-4">
+                                        <span class="text-sm text-green-600">Оплачено</span>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <button class="text-sm text-gray-600 hover:text-gray-900">Отчёт</button>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center">
+                                            <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center mr-3">
+                                                <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                                            </div>
+                                            <span class="font-medium text-gray-900">Елена Козлова</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-600">15</td>
+                                    <td class="px-6 py-4 text-sm text-gray-600">11</td>
+                                    <td class="px-6 py-4 text-sm text-gray-600">55%</td>
+                                    <td class="px-6 py-4">
+                                        <span class="text-sm font-medium text-orange-600">126 000 ₽</span>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <button class="text-sm text-gray-600 hover:text-gray-900">Отчёт</button>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center">
+                                            <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center mr-3">
+                                                <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                                            </div>
+                                            <span class="font-medium text-gray-900">Дмитрий Волков</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-600">6</td>
+                                    <td class="px-6 py-4 text-sm text-gray-600">2</td>
+                                    <td class="px-6 py-4 text-sm text-gray-600">65%</td>
+                                    <td class="px-6 py-4">
+                                        <span class="text-sm font-medium text-orange-600">33 250 ₽</span>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <button class="text-sm text-gray-600 hover:text-gray-900">Отчёт</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Finance Section -->
+                <div id="section-finance" class="section hidden p-8">
+                    <h2 class="text-2xl font-light text-gray-900 mb-8">Финансы</h2>
+
+                    <div class="grid grid-cols-3 gap-6 mb-8">
+                        <div class="bg-white rounded-xl border border-gray-200 p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                                <span class="text-xs text-gray-500">Ноябрь 2025</span>
+                            </div>
+                            <p class="text-2xl font-light text-gray-900 mb-1">1 420 000 ₽</p>
+                            <p class="text-sm text-gray-600">Общий объём продаж</p>
+                        </div>
+
+                        <div class="bg-white rounded-xl border border-gray-200 p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                <span class="text-xs text-gray-500">Ноябрь 2025</span>
+                            </div>
+                            <p class="text-2xl font-light text-gray-900 mb-1">639 000 ₽</p>
+                            <p class="text-sm text-gray-600">Комиссия галереи</p>
+                        </div>
+
+                        <div class="bg-white rounded-xl border border-gray-200 p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <svg class="w-6 h-6 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                                <span class="text-xs text-gray-500">К выплате</span>
+                            </div>
+                            <p class="text-2xl font-light text-gray-900 mb-1">407 250 ₽</p>
+                            <p class="text-sm text-gray-600">Задолженность художникам</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl border border-gray-200 p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-medium text-gray-900">Отчёты</h3>
+                            <button class="flex items-center px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                Ноябрь 2025
+                                <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <button class="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 text-left">
+                                <div>
+                                    <p class="font-medium text-gray-900">Отчёт по продажам</p>
+                                    <p class="text-sm text-gray-500">Детализация всех продаж за период</p>
+                                </div>
+                                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            </button>
+                            <button class="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 text-left">
+                                <div>
+                                    <p class="font-medium text-gray-900">Отчёт для художников</p>
+                                    <p class="text-sm text-gray-500">Расчёт комиссий и выплат</p>
+                                </div>
+                                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            </button>
+                            <button class="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 text-left">
+                                <div>
+                                    <p class="font-medium text-gray-900">Сводка по инвентарю</p>
+                                    <p class="text-sm text-gray-500">Статусы и местоположение работ</p>
+                                </div>
+                                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            </button>
+                            <button class="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 text-left">
+                                <div>
+                                    <p class="font-medium text-gray-900">Налоговая отчётность</p>
+                                    <p class="text-sm text-gray-500">Данные для бухгалтерии</p>
+                                </div>
+                                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Other sections placeholders -->
+                <div id="section-documents" class="section hidden p-8">
+                    <h2 class="text-2xl font-light text-gray-900 mb-8">Документы</h2>
+                    <p class="text-gray-500">Раздел в разработке...</p>
+                </div>
+
+                <div id="section-settings" class="section hidden p-8">
+                    <h2 class="text-2xl font-light text-gray-900 mb-8">Настройки</h2>
+                    <p class="text-gray-500">Раздел в разработке...</p>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Artwork Detail Modal -->
+    <div id="artwork-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b border-gray-200 flex items-center justify-between">
+                <h3 class="text-xl font-medium text-gray-900">Карточка работы</h3>
+                <button onclick="closeArtworkDetail()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+            </div>
+            
+            <div class="p-6">
+                <div class="grid grid-cols-2 gap-8">
+                    <div>
+                        <div class="aspect-square bg-gradient-to-br from-blue-100 to-purple-100 rounded-lg"></div>
+                    </div>
+                    
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-2xl font-light text-gray-900">Утренний свет</h2>
+                            <span class="text-sm px-3 py-1 rounded-full bg-green-100 text-green-800">В наличии</span>
+                        </div>
+                        
+                        <div class="space-y-4 mb-6">
+                            <div>
+                                <p class="text-sm text-gray-500">Художник</p>
+                                <p class="text-gray-900">Анна Петрова</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500">Год создания</p>
+                                <p class="text-gray-900">2024</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500">Техника</p>
+                                <p class="text-gray-900">Холст, масло</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500">Размеры</p>
+                                <p class="text-gray-900">80 × 120 см</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500">Местоположение</p>
+                                <p class="text-gray-900">Хранилище А</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500">Цена</p>
+                                <p class="text-2xl font-light text-gray-900">450 000 ₽</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500">Комиссия галереи</p>
+                                <p class="text-gray-900">40%</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <button onclick="openDocumentGenerator()" class="w-full flex items-center justify-center px-4 py-2 bg-gray-900 text-white rounded-lg text-sm hover:bg-gray-800">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                Создать договор купли-продажи
+                            </button>
+                            <button class="w-full flex items-center justify-center px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                Редактировать
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Document Generator Modal -->
+    <div id="document-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl w-full max-w-2xl">
+            <div class="p-6 border-b border-gray-200 flex items-center justify-between">
+                <h3 class="text-xl font-medium text-gray-900">Генератор документов</h3>
+                <button onclick="closeDocumentGenerator()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+            </div>
+            
+            <div class="p-6">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Тип документа</label>
+                        <select class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-gray-900">
+                            <option value="">Выберите тип документа</option>
+                            <option value="sale">Договор купли-продажи</option>
+                            <option value="certificate">Сертификат подлинности</option>
+                            <option value="transfer">Акт приёма-передачи</option>
+                            <option value="return">Акт возврата</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Произведение</label>
+                        <select class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-gray-900">
+                            <option value="">Выберите работу</option>
+                            <option value="1">Утренний свет — Анна Петрова</option>
+                            <option value="2">Городские ритмы — Михаил Сидоров</option>
+                            <option value="3">Тишина — Елена Козлова</option>
+                            <option value="4">Абстракция №7 — Анна Петрова</option>
+                            <option value="5">Весенний сад — Дмитрий Волков</option>
+                            <option value="6">Ночной город — Михаил Сидоров</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Покупатель / Получатель</label>
+                        <input type="text" placeholder="ФИО или название организации" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-gray-900">
+                    </div>
+
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <h4 class="text-sm font-medium text-gray-900 mb-2">Предпросмотр данных</h4>
+                        <div class="text-sm text-gray-600 space-y-1">
+                            <p>Название: Утренний свет</p>
+                            <p>Художник: Анна Петрова</p>
+                            <p>Год: 2024</p>
+                            <p>Техника: Холст, масло</p>
+                            <p>Размеры: 80 × 120 см</p>
+                            <p>Цена: 450 000 ₽</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 border-t border-gray-200 flex justify-end space-x-3">
+                <button onclick="closeDocumentGenerator()" class="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">
+                    Отмена
+                </button>
+                <button class="flex items-center px-4 py-2 bg-gray-900 text-white rounded-lg text-sm hover:bg-gray-800">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    Сгенерировать PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show selected section
+            document.getElementById('section-' + sectionId).classList.remove('hidden');
+            
+            // Update nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-gray-900', 'text-white');
+                btn.classList.add('text-gray-700', 'hover:bg-gray-100');
+            });
+            
+            const activeBtn = document.getElementById('nav-' + sectionId);
+            activeBtn.classList.remove('text-gray-700', 'hover:bg-gray-100');
+            activeBtn.classList.add('bg-gray-900', 'text-white');
+        }
+
+        function openArtworkDetail(id) {
+            document.getElementById('artwork-modal').classList.remove('hidden');
+        }
+
+        function closeArtworkDetail() {
+            document.getElementById('artwork-modal').classList.add('hidden');
+        }
+
+        function openDocumentGenerator() {
+            closeArtworkDetail();
+            document.getElementById('document-modal').classList.remove('hidden');
+        }
+
+        function closeDocumentGenerator() {
+            document.getElementById('document-modal').classList.add('hidden');
+        }
+
+        // Close modals on outside click
+        document.getElementById('artwork-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeArtworkDetail();
+        });
+
+        document.getElementById('document-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeDocumentGenerator();
+        });
+    </script>
+</body>
+</html>
